@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>United Africa - Connect & Collaborate</title>
+    <meta name="description" content="Connect with peers across Africa. Study, work, create, and collaborate in real-time.">
+    <meta name="theme-color" content="#1a472a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #0d3d1f 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* MATCHING STATE */
+        .matching-state {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .activity-selector {
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .activity-selector h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .activity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .activity-btn {
+            padding: 20px;
+            border: 2px solid #2d5a3d;
+            background: rgba(45, 90, 61, 0.3);
+            color: #fff;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .activity-btn:hover {
+            border-color: #4a8a5e;
+            background: rgba(74, 138, 94, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .activity-btn.active {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.15);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .activity-icon {
+            font-size: 24px;
+        }
+
+        .start-btn {
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #1a472a;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .start-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status-text {
+            font-size: 14px;
+            color: #a0cca0;
+            margin-top: 20px;
+        }
+
+        /* ROOM STATE */
+        .room-state {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+        }
+
+        .room-state.active {
+            display: flex;
+        }
+
+        .video-container {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            padding: 10px;
+            background: #0a2d1a;
+            overflow: hidden;
+        }
+
+        .video-feed {
+            flex: 1;
+            position: relative;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .no-video {
+            color: #888;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .local-video {
+            min-width: 150px;
+            max-width: 250px;
+        }
+
+        .remote-video {
+            flex: 1;
+        }
+
+        /* CHAT */
+        .chat-panel {
+            width: 280px;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 1px solid #2d5a3d;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+        }
+
+        .chat-header {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #a0cca0;
+            text-transform: uppercase;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .message.local {
+            background: rgba(255, 215, 0, 0.2);
+            text-align: right;
+            align-self: flex-end;
+            max-width: 90%;
+        }
+
+        .message.remote {
+            background: rgba(45, 90, 61, 0.5);
+            align-self: flex-start;
+            max-width: 90%;
+        }
+
+        .chat-input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px;
+            background: rgba(45, 90, 61, 0.4);
+            border: 1px solid #2d5a3d;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 13px;
+        }
+
+        .chat-input::placeholder {
+            color: #888;
+        }
+
+        .send-btn {
+            padding: 10px 15px;
+            background: #ffd700;
+            color: #1a472a;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        /* CONTROLS */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border-top: 1px solid #2d5a3d;
+        }
+
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            background: rgba(45, 90, 61, 0.6);
+            color: #fff;
+        }
+
+        .control-btn:hover {
+            background: rgba(74, 138, 94, 0.8);
+            transform: scale(1.1);
+        }
+
+        .control-btn.active {
+            background: #4a8a5e;
+        }
+
+        .control-btn.danger {
+            background: #d32f2f;
+        }
+
+        .control-btn.danger:hover {
+            background: #b71c1c;
+        }
+
+        /* MOBILE */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .video-container {
+                flex-direction: column;
+            }
+
+            .local-video {
+                max-width: 100%;
+                max-height: 150px;
+            }
+
+            .chat-panel {
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid #2d5a3d;
+                max-height: 200px;
+            }
+
+            .controls {
+                order: -1;
+            }
+        }
+
+        .loading {
+            text-align: center;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 215, 0, 0.3);
+            border-top-color: #ffd700;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- MATCHING STATE -->
+        <div class="matching-state" id="matchingState">
+            <div class="activity-selector">
+                <h2>What are you doing?</h2>
+                <div class="activity-grid" id="activityGrid">
+                    <button class="activity-btn" data-activity="studying">
+                        <span class="activity-icon">📚</span>
+                        <span>Studying</span>
+                    </button>
+                    <button class="activity-btn" data-activity="working">
+                        <span class="activity-icon">💼</span>
+                        <span>Working</span>
+                    </button>
+                    <button class="activity-btn" data-activity="creating">
+                        <span class="activity-icon">🎨</span>
+                        <span>Creating</span>
+                    </button>
+                    <button class="activity-btn" data-activity="discussing">
+                        <span class="activity-icon">💬</span>
+                        <span>Discussing</span>
+                    </button>
+                    <button class="activity-btn" data-activity="coding">
+                        <span class="activity-icon">💻</span>
+                        <span>Coding</span>
+                    </button>
+                    <button class="activity-btn" data-activity="reading">
+                        <span class="activity-icon">📖</span>
+                        <span>Reading</span>
+                    </button>
+                </div>
+                <button class="start-btn" id="startBtn" disabled>Start Connection</button>
+                <p class="status-text" id="statusText">Select an activity to get started</p>
+            </div>
+        </div>
+
+        <!-- ROOM STATE -->
+        <div class="room-state" id="roomState">
+            <div class="video-container">
+                <div class="video-feed remote-video">
+                    <video id="remoteVideo" playsinline></video>
+                    <div class="no-video">Waiting for peer...</div>
+                </div>
+                <div class="video-feed local-video">
+                    <video id="localVideo" playsinline muted></video>
+                </div>
+            </div>
+            <div style="display: flex; flex: 1; width: 100%;">
+                <div style="flex: 1;"></div>
+                <div class="chat-panel">
+                    <div class="chat-header">Chat</div>
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input-group">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="Message...">
+                        <button class="send-btn" id="sendBtn">Send</button>
+                    </div>
+                </div>
+            </div>
+            <div class="controls">
+                <button class="control-btn active" id="micBtn" title="Microphone">🎤</button>
+                <button class="control-btn active" id="cameraBtn" title="Camera">📹</button>
+                <button class="control-btn" id="screenBtn" title="Share Screen">🖥️</button>
+                <button class="control-btn" id="saveContactBtn" title="Save Contact">💾</button>
+                <button class="control-btn danger" id="endBtn" title="End Call">📞</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- END SESSION MODAL -->
+    <div id="endModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+        <div style="background: linear-gradient(135deg, #1a472a 0%, #0d3d1f 100%); color: #fff; padding: 40px; border-radius: 12px; max-width: 400px; border: 1px solid rgba(255,215,0,0.2); text-align: center;">
+            <h2 style="color: #ffd700; margin-bottom: 20px;">Session Ended</h2>
+            <p style="color: #a0cca0; margin-bottom: 30px;">Thank you for connecting! Would you like to share feedback?</p>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="goToFeedback()" style="flex: 1; padding: 12px; background: #ffd700; color: #1a472a; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">⭐ Give Feedback</button>
+                <button onclick="goHome()" style="flex: 1; padding: 12px; background: rgba(74, 138, 94, 0.6); color: #fff; border: 1px solid #4a8a5e; border-radius: 8px; font-weight: 600; cursor: pointer;">Skip</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/gh/MrRio/shellcheck-py@v0.9.0.2/npm/index.js"></script>
+    <script>
+        // CONFIG
+        const SUPABASE_URL = 'https://yxqxlmkpqhwxdlrlvqqy.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl4cXhsbWtwcWh3eGRscmx2cXF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE2OTU3MzcyNDgsImV4cCI6MjAxMTMxMzI0OH0.8f0Iq5Rh4wfVEqWj3QS7v8X9Z9Y9Z9Z9Z9Z9Z9Z9Z9';
+        const TURN_SERVER = 'turn:turnserver.mukelo-roomtone.metered.live:3478?transport=udp';
+        const TURN_USER = 'mukelo-roomtone';
+        const TURN_PASSWORD = 'metered-pass';
+
+        // STATE
+        let supabase;
+        let selectedActivity = null;
+        let roomId = null;
+        let peerId = null;
+        let dataChannel = null;
+        let peerConnection = null;
+        let localStream = null;
+        let remoteStream = null;
+        let micEnabled = true;
+        let cameraEnabled = true;
+
+        // INIT
+        async function init() {
+            supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            setupActivityButtons();
+            setupStartButton();
+            setupRoomControls();
+        }
+
+        function setupActivityButtons() {
+            document.querySelectorAll('.activity-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.activity-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedActivity = btn.dataset.activity;
+                    document.getElementById('startBtn').disabled = false;
+                    document.getElementById('statusText').textContent = `Ready to connect with someone ${selectedActivity}`;
+                });
+            });
+        }
+
+        function setupStartButton() {
+            document.getElementById('startBtn').addEventListener('click', startMatching);
+        }
+
+        async function startMatching() {
+            document.getElementById('statusText').textContent = 'Finding a match...';
+            document.getElementById('startBtn').disabled = true;
+
+            try {
+                // Generate IDs
+                roomId = 'room_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                peerId = 'peer_' + Math.random().toString(36).substr(2, 9);
+
+                // Get local stream
+                localStream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: true, 
+                    video: { width: 640, height: 480 } 
+                });
+                document.getElementById('localVideo').srcObject = localStream;
+
+                // Subscribe to broadcast for matches
+                const channel = supabase.channel(`match-${selectedActivity}`);
+                
+                channel.on('broadcast', { event: 'peer_joined' }, (msg) => {
+                    if (msg.payload.peerId !== peerId) {
+                        connectToPeer(msg.payload.peerId, msg.payload.roomId, false);
+                    }
+                }).subscribe(async (status) => {
+                    if (status === 'SUBSCRIBED') {
+                        // Announce presence
+                        await channel.send({
+                            type: 'broadcast',
+                            event: 'peer_joined',
+                            payload: { peerId, roomId, activity: selectedActivity }
+                        });
+                        document.getElementById('statusText').textContent = 'Connected! Waiting for peer...';
+                    }
+                });
+
+            } catch (error) {
+                console.error('Matching error:', error);
+                document.getElementById('statusText').textContent = 'Error: ' + error.message;
+                document.getElementById('startBtn').disabled = false;
+            }
+        }
+
+        async function connectToPeer(remotePeerId, remoteRoomId, isInitiator) {
+            try {
+                peerConnection = new RTCPeerConnection({
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { 
+                            urls: TURN_SERVER,
+                            username: TURN_USER,
+                            credential: TURN_PASSWORD
+                        }
+                    ]
+                });
+
+                // Add local tracks
+                localStream.getTracks().forEach(track => {
+                    peerConnection.addTrack(track, localStream);
+                });
+
+                // Handle remote track
+                peerConnection.ontrack = (e) => {
+                    remoteStream = e.streams[0];
+                    document.getElementById('remoteVideo').srcObject = remoteStream;
+                    document.querySelector('.no-video').style.display = 'none';
+                };
+
+                // ICE candidates
+                peerConnection.onicecandidate = (e) => {
+                    if (e.candidate) {
+                        // Send via signaling channel
+                    }
+                };
+
+                // Data channel for chat
+                if (isInitiator) {
+                    dataChannel = peerConnection.createDataChannel('chat');
+                    setupDataChannel();
+                } else {
+                    peerConnection.ondatachannel = (e) => {
+                        dataChannel = e.channel;
+                        setupDataChannel();
+                    };
+                }
+
+                if (isInitiator) {
+                    const offer = await peerConnection.createOffer();
+                    await peerConnection.setLocalDescription(offer);
+                }
+
+                enterRoom();
+
+            } catch (error) {
+                console.error('Peer connection error:', error);
+                document.getElementById('statusText').textContent = 'Connection failed';
+            }
+        }
+
+        function setupDataChannel() {
+            dataChannel.onopen = () => console.log('Data channel open');
+            dataChannel.onmessage = (e) => {
+                const msg = JSON.parse(e.data);
+                addChatMessage(msg.text, 'remote');
+            };
+        }
+
+        function enterRoom() {
+            document.getElementById('matchingState').classList.remove('active');
+            document.getElementById('roomState').classList.add('active');
+            setupRoomControls();
+        }
+
+        function setupRoomControls() {
+            document.getElementById('micBtn').addEventListener('click', toggleMic);
+            document.getElementById('cameraBtn').addEventListener('click', toggleCamera);
+            document.getElementById('screenBtn').addEventListener('click', shareScreen);
+            document.getElementById('saveContactBtn').addEventListener('click', saveContact);
+            document.getElementById('endBtn').addEventListener('click', endCall);
+            document.getElementById('sendBtn').addEventListener('click', sendMessage);
+            document.getElementById('chatInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+        }
+
+        function toggleMic() {
+            micEnabled = !micEnabled;
+            localStream.getAudioTracks().forEach(track => track.enabled = micEnabled);
+            document.getElementById('micBtn').classList.toggle('active');
+        }
+
+        function toggleCamera() {
+            cameraEnabled = !cameraEnabled;
+            localStream.getVideoTracks().forEach(track => track.enabled = cameraEnabled);
+            document.getElementById('cameraBtn').classList.toggle('active');
+        }
+
+        async function shareScreen() {
+            // TODO: Implement screen sharing
+            alert('Screen sharing coming soon!');
+        }
+
+        function endCall() {
+            if (peerConnection) peerConnection.close();
+            if (localStream) localStream.getTracks().forEach(t => t.stop());
+            document.getElementById('endModal').style.display = 'flex';
+        }
+
+        function goToFeedback() {
+            window.location.href = 'feedback.html?room=' + roomId;
+        }
+
+        function goHome() {
+            window.location.href = 'app.html';
+        }
+
+        async function saveContact() {
+            if (!peerId) {
+                alert('Please wait for peer to connect');
+                return;
+            }
+
+            try {
+                await supabase.from('contacts').insert({
+                    user_id: peerId,  // Current user
+                    contact_id: peerId,  // Peer user
+                    activity: selectedActivity,
+                    room_id: roomId,
+                    contact_status: 'active'
+                });
+
+                alert('✓ Contact saved! You can find them in "My Connections"');
+            } catch (error) {
+                console.error('Save contact error:', error);
+                alert('Already saved or error: ' + error.message);
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            addChatMessage(text, 'local');
+            
+            if (dataChannel && dataChannel.readyState === 'open') {
+                dataChannel.send(JSON.stringify({ text }));
+            }
+            
+            input.value = '';
+        }
+
+        function addChatMessage(text, sender) {
+            const msg = document.createElement('div');
+            msg.className = `message ${sender}`;
+            msg.textContent = text;
+            document.getElementById('chatMessages').appendChild(msg);
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+        }
+
+        // START
+        init();
+    </script>
+</body>
+</html>

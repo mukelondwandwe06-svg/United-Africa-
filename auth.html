@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>United Africa - Sign In</title>
+    <meta name="theme-color" content="#1a472a">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #0d3d1f 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #a0cca0;
+        }
+
+        .card {
+            background: rgba(45, 90, 61, 0.2);
+            border: 1px solid rgba(45, 90, 61, 0.5);
+            border-radius: 12px;
+            padding: 40px 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #a0cca0;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(45, 90, 61, 0.4);
+            border: 1px solid #2d5a3d;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ffd700;
+            background: rgba(45, 90, 61, 0.6);
+        }
+
+        input::placeholder {
+            color: #888;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #1a472a;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 25px 0;
+            position: relative;
+        }
+
+        .divider-text {
+            font-size: 12px;
+            color: #888;
+            background: rgba(45, 90, 61, 0.2);
+            padding: 0 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #2d5a3d;
+        }
+
+        .social-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 12px;
+            background: rgba(45, 90, 61, 0.4);
+            border: 1px solid #2d5a3d;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .social-btn:hover {
+            border-color: #ffd700;
+            background: rgba(74, 138, 94, 0.6);
+        }
+
+        .toggle-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #a0cca0;
+        }
+
+        .toggle-link a {
+            color: #ffd700;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .toggle-link a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: rgba(211, 47, 47, 0.2);
+            border: 1px solid rgba(211, 47, 47, 0.5);
+            color: #ff9999;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(74, 138, 94, 0.2);
+            border: 1px solid rgba(74, 138, 94, 0.5);
+            color: #90caa0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 215, 0, 0.3);
+            border-top-color: #ffd700;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .back-link a {
+            color: #ffd700;
+            text-decoration: none;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🌍</div>
+            <div class="title">United Africa</div>
+            <div class="subtitle">Connect Across Borders</div>
+        </div>
+
+        <div class="card">
+            <div class="error-message" id="errorMsg"></div>
+            <div class="success-message" id="successMsg"></div>
+
+            <!-- SIGN IN FORM -->
+            <form id="signInForm" style="display: block;">
+                <h3 style="margin-bottom: 25px; text-align: center; font-size: 18px;">Sign In</h3>
+                
+                <div class="form-group">
+                    <label for="signInEmail">Email Address</label>
+                    <input type="email" id="signInEmail" placeholder="your@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="signInPassword">Password</label>
+                    <input type="password" id="signInPassword" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="submit-btn" id="signInBtn">Sign In</button>
+
+                <div class="divider">
+                    <span class="divider-text">or continue with</span>
+                </div>
+
+                <div class="social-btns">
+                    <button type="button" class="social-btn" id="googleBtn">
+                        <span>🔵</span> Google
+                    </button>
+                    <button type="button" class="social-btn" id="githubBtn">
+                        <span>⬛</span> GitHub
+                    </button>
+                </div>
+
+                <div class="toggle-link">
+                    Don't have an account? <a onclick="toggleForms()">Sign Up</a>
+                </div>
+            </form>
+
+            <!-- SIGN UP FORM -->
+            <form id="signUpForm" style="display: none;">
+                <h3 style="margin-bottom: 25px; text-align: center; font-size: 18px;">Create Account</h3>
+                
+                <div class="form-group">
+                    <label for="signUpName">Full Name</label>
+                    <input type="text" id="signUpName" placeholder="Your name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="signUpEmail">Email Address</label>
+                    <input type="email" id="signUpEmail" placeholder="your@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="signUpPassword">Password</label>
+                    <input type="password" id="signUpPassword" placeholder="Min 8 characters" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="signUpConfirm">Confirm Password</label>
+                    <input type="password" id="signUpConfirm" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <button type="button" class="btn-link" id="viewTermsBtn" style="background: none; border: none; color: #ffd700; text-decoration: underline; cursor: pointer; padding: 0; font-size: 13px;">
+                        Read Terms of Service
+                    </button>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <button type="button" class="btn-link" id="viewPrivacyBtn" style="background: none; border: none; color: #ffd700; text-decoration: underline; cursor: pointer; padding: 0; font-size: 13px;">
+                        Read Privacy Policy
+                    </button>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; color: #a0cca0;">
+                        <input type="checkbox" id="termsCheckbox" required style="width: auto;">
+                        <span>I have read and agree to the Terms of Service, Privacy Policy, and Code of Conduct</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="submit-btn" id="signUpBtn">Create Account</button>
+
+                <div class="toggle-link">
+                    Already have an account? <a onclick="toggleForms()">Sign In</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="back-link">
+            <a href="index.html">← Back to Home</a>
+        </div>
+    </div>
+
+    <!-- TERMS MODAL -->
+    <div id="termsModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1000; overflow-y: auto;">
+        <div style="background: linear-gradient(135deg, #1a472a 0%, #0d3d1f 100%); color: #fff; max-width: 600px; margin: 20px auto; padding: 30px; border-radius: 12px; border: 1px solid rgba(255,215,0,0.2);">
+            <h2 style="color: #ffd700; margin-bottom: 20px;">Terms of Service</h2>
+            <div style="max-height: 400px; overflow-y: auto; margin-bottom: 20px; line-height: 1.6; font-size: 13px;">
+                <h3 style="color: #a0cca0; margin-top: 15px;">1. User Conduct</h3>
+                <p>Users agree to use United Africa responsibly and respectfully. Any harassment, discrimination, or inappropriate content will result in account suspension.</p>
+                
+                <h3 style="color: #a0cca0; margin-top: 15px;">2. Video Recording</h3>
+                <p>Recording sessions is not permitted without explicit consent from all participants. Violations will result in account termination.</p>
+                
+                <h3 style="color: #a0cca0; margin-top: 15px;">3. Intellectual Property</h3>
+                <p>Ideas and work shared in sessions remain the property of the creator. United Africa does not claim ownership of user content.</p>
+                
+                <h3 style="color: #a0cca0; margin-top: 15px;">4. Liability</h3>
+                <p>United Africa is provided "as-is". We are not liable for connection issues, data loss, or disputes between users.</p>
+                
+                <h3 style="color: #a0cca0; margin-top: 15px;">5. Changes to Terms</h3>
+                <p>We reserve the right to modify these terms at any time. Users will be notified of significant changes.</p>
+            </div>
+            <button onclick="document.getElementById('termsModal').style.display='none'" style="background: #ffd700; color: #1a472a; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Close</button>
+        </div>
+    </div>
+
+    <!-- PRIVACY MODAL -->
+    <div id="privacyModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1000; overflow-y: auto;">
+        <div style="background: linear-gradient(135deg, #1a472a 0%, #0d3d1f 100%); color: #fff; max-width: 600px; margin: 20px auto; padding: 30px; border-radius: 12px; border: 1px solid rgba(255,215,0,0.2);">
+            <h2 style="color: #ffd700; margin-bottom: 20px;">Privacy Policy</h2>
+            <div style="max-height: 400px; overflow-y: auto; margin-bottom: 20px; line-height: 1.6; font-size: 13px;">
+                <h3 style="color: #a0cca0; margin-top: 15px;">1. Data Collection</h3>
+                <p>We collect only essential data: email, name, and activity preferences. We do not store video or audio recordings.</p>
+                
+                <h3 style="color: #a0cca0; margin-top: 15px;">2. Data Usage</h3>
+                <p>Your data is used only to provide the service. We never sell or share your information with third parties.</p>
+                
+                <h3 style="color: #a0cca0; margin-top: 15px;">3. Session Privacy</h3>
+                <p>Video and audio connections are peer-to-peer and encrypted. Servers only facilitate the connection, not store the content.</p>
+                
+                <h3 style="color: #a0cca0; margin-top: 15px;">4. Cookies</h3>
+                <p>We use minimal cookies only for authentication. No tracking cookies.</p>
+                
+                <h3 style="color: #a0cca0; margin-top: 15px;">5. Your Rights</h3>
+                <p>You can request your data, update it, or delete your account anytime. We comply with GDPR and CCPA.</p>
+            </div>
+            <button onclick="document.getElementById('privacyModal').style.display='none'" style="background: #ffd700; color: #1a472a; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Close</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // CONFIG
+        const SUPABASE_URL = 'https://yxqxlmkpqhwxdlrlvqqy.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl4cXhsbWtwcWh3eGRscmx2cXF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE2OTU3MzcyNDgsImV4cCI6MjAxMTMxMzI0OH0.8f0Iq5Rh4wfVEqWj3QS7v8X9Z9Y9Z9Z9Z9Z9Z9Z9Z9';
+
+        let supabase;
+
+        async function initAuth() {
+            supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            
+            document.getElementById('signInForm').addEventListener('submit', handleSignIn);
+            document.getElementById('signUpForm').addEventListener('submit', handleSignUp);
+            document.getElementById('googleBtn').addEventListener('click', handleGoogleLogin);
+            document.getElementById('githubBtn').addEventListener('click', handleGithubLogin);
+
+            // Check if already logged in
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+                window.location.href = 'app.html';
+            }
+        }
+
+        function toggleForms() {
+            document.getElementById('signInForm').style.display = 
+                document.getElementById('signInForm').style.display === 'none' ? 'block' : 'none';
+            document.getElementById('signUpForm').style.display = 
+                document.getElementById('signUpForm').style.display === 'none' ? 'block' : 'none';
+            clearMessages();
+        }
+
+        async function handleSignIn(e) {
+            e.preventDefault();
+            clearMessages();
+            
+            const email = document.getElementById('signInEmail').value;
+            const password = document.getElementById('signInPassword').value;
+            const btn = document.getElementById('signInBtn');
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="loading-spinner"></span>';
+
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) throw error;
+                
+                showSuccess('Sign in successful! Redirecting...');
+                setTimeout(() => window.location.href = 'app.html', 1500);
+
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+            }
+        }
+
+        async function handleSignUp(e) {
+            e.preventDefault();
+            clearMessages();
+
+            const name = document.getElementById('signUpName').value;
+            const email = document.getElementById('signUpEmail').value;
+            const password = document.getElementById('signUpPassword').value;
+            const confirm = document.getElementById('signUpConfirm').value;
+            const btn = document.getElementById('signUpBtn');
+
+            if (password !== confirm) {
+                showError('Passwords do not match');
+                return;
+            }
+
+            if (password.length < 8) {
+                showError('Password must be at least 8 characters');
+                return;
+            }
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="loading-spinner"></span>';
+
+                const { data, error } = await supabase.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: { full_name: name }
+                    }
+                });
+
+                if (error) throw error;
+
+                // Store agreement acceptance
+                await supabase.from('user_agreements').insert({
+                    user_id: data.user.id,
+                    agreement_type: 'terms_of_service',
+                    agreement_version: '1.0',
+                    accepted_at: new Date().toISOString(),
+                    user_agent: navigator.userAgent
+                });
+
+                await supabase.from('user_agreements').insert({
+                    user_id: data.user.id,
+                    agreement_type: 'privacy_policy',
+                    agreement_version: '1.0',
+                    accepted_at: new Date().toISOString(),
+                    user_agent: navigator.userAgent
+                });
+
+                showSuccess('Account created! Check your email to verify.');
+                document.getElementById('signUpForm').reset();
+                
+                setTimeout(() => toggleForms(), 2000);
+
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+            }
+        }
+
+        async function handleGoogleLogin() {
+            try {
+                const { data, error } = await supabase.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: {
+                        redirectTo: window.location.origin + '/app.html'
+                    }
+                });
+
+                if (error) throw error;
+
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        async function handleGithubLogin() {
+            try {
+                const { data, error } = await supabase.auth.signInWithOAuth({
+                    provider: 'github',
+                    options: {
+                        redirectTo: window.location.origin + '/app.html'
+                    }
+                });
+
+                if (error) throw error;
+
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorMsg');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        function showSuccess(msg) {
+            const el = document.getElementById('successMsg');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        function clearMessages() {
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('successMsg').style.display = 'none';
+        }
+
+        // Modal handlers
+        document.getElementById('viewTermsBtn').addEventListener('click', () => {
+            document.getElementById('termsModal').style.display = 'block';
+        });
+
+        document.getElementById('viewPrivacyBtn').addEventListener('click', () => {
+            document.getElementById('privacyModal').style.display = 'block';
+        });
+
+        // Close modals on outside click
+        window.addEventListener('click', (e) => {
+            const termsModal = document.getElementById('termsModal');
+            const privacyModal = document.getElementById('privacyModal');
+            if (e.target === termsModal) termsModal.style.display = 'none';
+            if (e.target === privacyModal) privacyModal.style.display = 'none';
+        });
+
+        initAuth();
+    </script>
+</body>
+</html>
