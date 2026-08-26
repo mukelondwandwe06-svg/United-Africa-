@@ -1,0 +1,28 @@
+🔧 QUICK FIX - Node.js Version Error
+
+PROBLEM:
+  "Found invalid or discontinued Node.js Version: "18.x""
+  Vercel wants Node.js 24.x
+
+SOLUTION (2 steps):
+
+1. Download the updated package.json from outputs
+   (I just fixed the Node version from 18.x to 24.x)
+
+2. Push to GitHub:
+   ```bash
+   git add package.json
+   git commit -m "Fix: Update Node.js to 24.x for Vercel"
+   git push origin main
+   ```
+
+3. Redeploy in Vercel:
+   - Vercel Dashboard → Click Redeploy
+   - Wait 2-3 minutes
+   - Should work now! ✅
+
+That's it! The only change was:
+  OLD: "node": "18.x"
+  NEW: "node": "24.x"
+
+Let me know once you've pushed and Vercel redeploys! 🚀
